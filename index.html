@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maduración por anamnesis</title>
+<meta name="theme-color" content="#AC272B">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="icons/icon-192.png" alt="" width="40" height="40" onerror="this.style.display='none'">
+  <h1>Maduración por anamnesis</h1>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="t-edad">
+    <h2 id="t-edad">Edad del paciente</h2>
+    <p class="fecha">Fecha: <strong id="hoy"></strong></p>
+
+    <div class="seg" role="tablist" aria-label="Forma de ingresar la edad">
+      <button type="button" id="m-fn" role="tab" aria-selected="true">Fecha de nacimiento</button>
+      <button type="button" id="m-ed" role="tab" aria-selected="false">Elegir edad</button>
+    </div>
+
+    <div id="box-fn" class="fila">
+      <label>Fecha de nacimiento <input type="date" id="fn"></label>
+    </div>
+    <div id="box-ed" class="fila" hidden>
+      <label>Años <input type="number" id="anios" min="0" max="18" inputmode="numeric" placeholder="0"></label>
+      <label>Meses <input type="number" id="meses" min="0" max="11" inputmode="numeric" placeholder="0"></label>
+    </div>
+    <details class="eg">
+      <summary>Edad gestacional al nacer (prematuros)</summary>
+      <div class="fila">
+        <label>Semanas <small>— solo si nació antes de las 37 semanas</small>
+          <input type="number" id="eg" min="22" max="42" inputmode="numeric" placeholder="ej. 32"></label>
+      </div>
+    </details>
+
+    <div id="edad-info" class="info" aria-live="polite"></div>
+  </section>
+
+  <section class="card msgs" aria-labelledby="t-msg">
+    <h2 id="t-msg">Mensajes</h2>
+    <ul>
+      <li id="msg-corr">Al niño &lt; 2 años, corregir para edad post-concepcional.</li>
+      <li>Se preguntan las pautas cuyo p90° de edad es menor que la edad del paciente.</li>
+      <li>No adquirir la pauta para la edad p90° funciona como alerta («bandera roja»).</li>
+    </ul>
+  </section>
+
+  <div id="vacio" class="card vacio">Ingresá la edad para ver las pautas pertinentes.</div>
+
+  <div id="contenido" hidden>
+    <section class="card" aria-labelledby="t-todas">
+      <h2 id="t-todas">Todas las edades</h2>
+      <fieldset class="resp">
+        <legend>¿Perdió pautas madurativas?</legend>
+        <label class="op si"><input type="radio" name="perdio" value="si"><span>✓ Sí</span></label>
+        <label class="op no"><input type="radio" name="perdio" value="no"><span>✕ No</span></label>
+      </fieldset>
+    </section>
+
+    <div id="lista"></div>
+
+    <section class="card" aria-labelledby="t-res">
+      <h2 id="t-res">Resultado</h2>
+      <div id="resumen" class="info" aria-live="polite"></div>
+
+      <fieldset class="cls">
+        <legend>Por anamnesis, la maduración es:</legend>
+        <label><input type="radio" name="cls" value="Acorde a la edad"> Acorde a la edad</label>
+        <label><input type="radio" name="cls" value="Necesita mayor evaluación"> Necesita mayor evaluación</label>
+        <label><input type="radio" name="cls" value="Retraso madurativo evidente"> Retraso madurativo evidente</label>
+      </fieldset>
+
+      <label class="obs">Observaciones
+        <textarea id="obs" rows="3"></textarea></label>
+
+      <div class="acciones">
+        <button type="button" id="b-copiar">Copiar resultados</button>
+        <button type="button" id="b-compartir" hidden>Compartir</button>
+        <button type="button" id="b-imprimir">Imprimir / PDF</button>
+      </div>
+      <p id="estado" class="estado" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <details>
+    <summary>Fuentes</summary>
+    <ol>
+      <li>Estudio Nacional Colaborativo. Lejarraga y col. Edad de cumplimiento de pautas de desarrollo en niños argentinos menores de seis años. Arch Arg Pediatr 1996;94:355-367.</li>
+      <li>Lejarraga H. Evaluación del desarrollo. PRONAP. Sociedad Argentina de Pediatría. 2016;2:11-50.</li>
+      <li>Caplin D, Cooper M. Child Development for Inpatient Medicine. Cap. 215 en Zaoutis LB, Chiang VW. Comprehensive Pediatric Hospital Medicine. Elsevier Health Sciences, 2007.</li>
+    </ol>
+  </details>
+  <p class="legal">Herramienta de apoyo, no reemplaza el juicio clínico. No solicita ni almacena datos personales: nada sale del dispositivo.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
