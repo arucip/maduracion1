@@ -17,6 +17,15 @@
 </header>
 
 <main>
+  <details class="intro">
+    <summary>Introducción</summary>
+    <ul>
+      <li>Esta app fue pensada para la evaluación rápida y por interrogatorio, especialmente del paciente internado que no se puede evaluar, o solo muy poco, por estar enfermo.</li>
+      <li><strong>¿Qué significa p90°?</strong> p90 (percentilo 90) significa que el 90% de los niños normales a esta edad ya cumplen con la pauta madurativa indicada, y que un 10% de niños normales todavía no. Es decir que, aisladamente, no define anormalidad.</li>
+      <li>El uso de esta app no reemplaza la evaluación profesional.</li>
+    </ul>
+  </details>
+
   <section class="card" aria-labelledby="t-edad">
     <h2 id="t-edad">Edad del paciente</h2>
     <p class="fecha">Fecha: <strong id="hoy"></strong></p>
@@ -49,7 +58,7 @@
     <ul>
       <li id="msg-corr">Al niño &lt; 2 años, corregir para edad post-concepcional.</li>
       <li>Se preguntan las pautas cuyo p90° de edad es menor que la edad del paciente.</li>
-      <li>No adquirir la pauta para la edad p90° funciona como alerta («bandera roja»).</li>
+      <li>No adquirir la pauta para la edad p90° funciona como «Alerta ⚠️».</li>
     </ul>
   </section>
 
@@ -82,8 +91,9 @@
         <textarea id="obs" rows="3"></textarea></label>
 
       <div class="acciones">
-        <button type="button" id="b-copiar">Copiar resultados</button>
-        <button type="button" id="b-compartir" hidden>Compartir</button>
+        <button type="button" id="b-breve">Compartir (breve)</button>
+        <button type="button" id="b-compartir">Compartir (completo)</button>
+        <button type="button" id="b-copiar">Copiar completo</button>
         <button type="button" id="b-imprimir">Imprimir / PDF</button>
       </div>
       <p id="estado" class="estado" aria-live="polite"></p>

@@ -114,12 +114,12 @@ function renderEdad() {
 // Segmento = el que termina en la edad ingresada: 2 a → RN-2 a; 3 a → 2,0-2,99; 6 a → 5,0-5,99; 13 a → 6-12; 14 a → 13-16
 const LIM = [24, 36, 48, 60, 72, 156];
 function segmento(m) { let i = 0; while (i < LIM.length && m > LIM[i] + 0.001) i++; return i; }
-const esperable = p => EDAD && !EDAD.err && p.m < EDAD.uso - 0.001;
+const esperable = p => EDAD && !EDAD.err && p.m <= EDAD.uso + 0.001;
 
 function pautasAplicables() {
   if (!EDAD || EDAD.err) return {seg: -1, act: [], prev: []};
   const seg = segmento(EDAD.uso);
-  return {seg, act: PAUTAS.filter(p => p.g === seg), prev: PAUTAS.filter(p => p.g < seg)};
+  return {seg, act: PAUTAS.filter(p => p.g === seg && esperable(p)), prev: PAUTAS.filter(p => p.g < seg)};
 }
 
 function itemHtml(p) {
@@ -132,7 +132,7 @@ function itemHtml(p) {
     '<label class="op si"><input type="radio" name="ok-' + p.id + '" value="si"' + (a.ok === 'si' ? ' checked' : '') + '><span>✓ Sí</span></label>' +
     '<label class="op no"><input type="radio" name="ok-' + p.id + '" value="no"' + (a.ok === 'no' ? ' checked' : '') + '><span>✕ No</span></label></fieldset>' +
     '<label class="ed">¿A qué edad cumplió? <input type="text" data-f="edad" placeholder="ej. 14 meses" value="' + esc(a.edad || '') + '"></label>' +
-    '<div class="alerta">⚠ Bandera roja: no adquirió la pauta para la edad p90°</div></div>';
+    '<div class="alerta">Alerta ⚠️: no adquirió la pauta para la edad p90°</div></div>';
 }
 
 const prevAbierto = {};
@@ -143,7 +143,8 @@ function renderLista() {
   $('contenido').hidden = !ok;
   if (!ok) return;
   const {seg, act} = pautasAplicables();
-  let html = '<section class="card"><h3>' + esc(GRUPOS[seg].t) + '</h3>' + act.map(itemHtml).join('') + '</section>';
+  let html = '<section class="card"><h3>' + esc(GRUPOS[seg].t) + '</h3>' +
+    (act.length ? act.map(itemHtml).join('') : '<p>A esta edad aún no hay pautas de este segmento con p90° alcanzado.</p>') + '</section>';
   if (seg > 0) {
     html += '<h2 class="prevt">Edades anteriores <small>(opcional, para registrar otras pautas)</small></h2>';
     for (let gi = 0; gi < seg; gi++) {
@@ -169,7 +170,7 @@ function contar() {
 function renderResumen() {
   const c = contar();
   let t = 'Pautas esperables en el segmento: ' + c.esp.length + ' · Cumplidas: ' + c.si.length +
-    ' · No cumplidas (banderas rojas): ' + c.no.length + ' · Sin responder: ' + c.sin;
+    ' · No cumplidas (Alerta ⚠️): ' + c.no.length + ' · Sin responder: ' + c.sin;
   if (S.perdio === 'si') t += ' · Refiere pérdida de pautas madurativas';
   $('resumen').textContent = t;
 }
@@ -189,7 +190,7 @@ function textoResultado() {
     const a = S.ans[p.id] || {};
     return '- ' + p.n + ' (p90°: ' + fmtEdad(p.m) + ')' + (a.edad ? ' — cumplió a: ' + a.edad : '');
   };
-  L.push('No cumplidas (banderas rojas): ' + c.no.length);
+  L.push('No cumplidas (Alerta ⚠️): ' + c.no.length);
   c.no.forEach(p => L.push(linea(p)));
   L.push('Cumplidas: ' + c.si.length);
   c.si.forEach(p => L.push(linea(p)));
@@ -199,6 +200,23 @@ function textoResultado() {
   if (S.obs.trim()) L.push('Observaciones: ' + S.obs.trim());
   L.push('');
   L.push('Fuentes: Lejarraga y col., Arch Arg Pediatr 1996;94:355-367; Lejarraga H., PRONAP-SAP 2016;2:11-50; Caplin D, Cooper M., Comprehensive Pediatric Hospital Medicine, Elsevier 2007, cap. 215.');
+  return L.join('\n');
+}
+
+function textoBreve() {
+  const c = contar();
+  const lin = p => '• ' + p.n + ' (p90°: ' + fmtEdad(p.m) + ')';
+  const L = [];
+  L.push('Edad y fecha de evaluación: ' + fmtEdad(EDAD.cron) + (EDAD.corr !== null ? ' (corregida: ' + fmtEdad(EDAD.corr) + ')' : '') +
+    ' / ' + new Date().toLocaleDateString('es-AR'));
+  L.push('Pautas esperables: ' + c.esp.length);
+  if (S.perdio === 'si') L.push('Refiere pérdida de pautas madurativas');
+  L.push('No cumplidas (Alerta ⚠️): ' + c.no.length);
+  c.no.forEach(p => L.push(lin(p)));
+  L.push('Cumplidas: ' + c.si.length);
+  c.si.forEach(p => L.push(lin(p)));
+  L.push('');
+  L.push('Por anamnesis, la maduración es: ' + (S.cls || 'sin definir'));
   return L.join('\n');
 }
 
@@ -250,8 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  $('b-copiar').onclick = async () => {
-    const t = textoResultado();
+  const copiar = async t => {
     try { await navigator.clipboard.writeText(t); aviso('Resultados copiados.'); }
     catch (_) {
       const ta = document.createElement('textarea');
@@ -260,10 +277,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ta.remove();
     }
   };
-  if (navigator.share) {
-    $('b-compartir').hidden = false;
-    $('b-compartir').onclick = () => navigator.share({title: 'Maduración por anamnesis', text: textoResultado()}).catch(() => {});
-  }
+  const compartir = t => navigator.share
+    ? navigator.share({title: 'Maduración por anamnesis', text: t}).catch(() => {})
+    : copiar(t);
+  $('b-copiar').onclick = () => copiar(textoResultado());
+  $('b-compartir').onclick = () => compartir(textoResultado());
+  $('b-breve').onclick = () => compartir(textoBreve());
   $('b-imprimir').onclick = () => window.print();
 
   renderEdad();
