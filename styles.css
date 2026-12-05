@@ -53,8 +53,11 @@ legend{padding:0;font-weight:600;color:var(--neg);margin-bottom:.4rem}
 .acciones button+button{background:#fff;color:var(--rojo);border:1.5px solid var(--rojo)}
 .estado{min-height:1.2em;margin:.5rem 0 0;color:var(--verde);font-size:.9rem}
 footer{max-width:760px;margin:0 auto;padding:0 .8rem 1.5rem;font-size:.82rem}
-footer summary,details.intro>summary{cursor:pointer;color:var(--neg)}
+footer summary,details.intro summary{cursor:pointer;color:var(--neg)}
 details.intro{margin:0 0 .8rem;font-size:.9rem}
+details.intro>summary{font-size:1.02rem;font-weight:700;color:var(--neg)}
+details.fuentes{margin:.4rem 0 .2rem}
+details.fuentes ol{padding-left:1.2rem;margin:.3rem 0}
 details.intro ul{padding-left:1.2rem;margin:.3rem 0}
 details.intro li{margin:.35rem 0}
 footer ol{padding-left:1.2rem}

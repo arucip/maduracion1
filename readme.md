@@ -7,8 +7,8 @@ PWA para GitHub Pages. Al ingresar la fecha de nacimiento (o elegir años y mese
 - Por cada pauta: «¿Cumplió a edad menor que el p90°?» (Sí / No) y «¿A qué edad cumplió?» (texto libre). «No» marca una Alerta ⚠️ (solo en pautas ya esperables a esa edad).
 - «¿Perdió pautas madurativas?» se pregunta a todas las edades.
 - Resultado por anamnesis (acorde / necesita mayor evaluación / retraso evidente) y observaciones, a elección del profesional.
-- Exportar: «Compartir (breve)» (solo edad, fecha, pautas esperables, no cumplidas, cumplidas y clasificación), «Compartir (completo)», copiar o imprimir/PDF. Si el dispositivo no permite compartir, se copia al portapapeles.
-- Introducción desplegable al inicio: uso previsto, significado de p90° y aviso de que no reemplaza la evaluación profesional.
+- Exportar: «Compartir (breve)» (título, fecha, edad, pautas esperables, no cumplidas, cumplidas y clasificación), «Compartir (completo)», copiar o imprimir/PDF. Si el dispositivo no permite compartir, se copia al portapapeles.
+- Introducción desplegable al inicio (con las fuentes como subítem): uso previsto, alcance de las pautas, significado de p90° y aviso de que no reemplaza la evaluación profesional.
 
 ## Archivos
 index.html, app.js, styles.css, manifest.json, sw.js, readme.md y carpeta `icons/` con: icon-192.png, icon-512.png, icon-maskable-512.png, icon-maskable-640.png, apple-touch-icon.png (las imágenes las provee el autor).

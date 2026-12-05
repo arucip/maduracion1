@@ -144,7 +144,8 @@ function renderLista() {
   if (!ok) return;
   const {seg, act} = pautasAplicables();
   let html = '<section class="card"><h3>' + esc(GRUPOS[seg].t) + '</h3>' +
-    (act.length ? act.map(itemHtml).join('') : '<p>A esta edad aún no hay pautas de este segmento con p90° alcanzado.</p>') + '</section>';
+    (act.length ? act.map(itemHtml).join('') : '<p>No hay pautas para esta edad específica.' +
+      (seg > 0 ? ' Evalúe con “Edades anteriores” (más abajo).' : '') + '</p>') + '</section>';
   if (seg > 0) {
     html += '<h2 class="prevt">Edades anteriores <small>(opcional, para registrar otras pautas)</small></h2>';
     for (let gi = 0; gi < seg; gi++) {
@@ -205,10 +206,12 @@ function textoResultado() {
 
 function textoBreve() {
   const c = contar();
-  const lin = p => '• ' + p.n + ' (p90°: ' + fmtEdad(p.m) + ')';
+  const lin = p => '• ' + p.n + ' (p90°: ' + fmtEdad(p.m) + ')' +
+    (((S.ans[p.id] || {}).edad || '').trim() ? ' — cumplió a: ' + S.ans[p.id].edad.trim() : '');
   const L = [];
-  L.push('Edad y fecha de evaluación: ' + fmtEdad(EDAD.cron) + (EDAD.corr !== null ? ' (corregida: ' + fmtEdad(EDAD.corr) + ')' : '') +
-    ' / ' + new Date().toLocaleDateString('es-AR'));
+  L.push('Maduración por anamnesis');
+  L.push('Fecha: ' + new Date().toLocaleDateString('es-AR'));
+  L.push('Edad: ' + fmtEdad(EDAD.cron) + (EDAD.corr !== null ? ' (corregida: ' + fmtEdad(EDAD.corr) + ')' : ''));
   L.push('Pautas esperables: ' + c.esp.length);
   if (S.perdio === 'si') L.push('Refiere pérdida de pautas madurativas');
   L.push('No cumplidas (Alerta ⚠️): ' + c.no.length);
