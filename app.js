@@ -117,9 +117,13 @@ function segmento(m) { let i = 0; while (i < LIM.length && m > LIM[i] + 0.001) i
 const esperable = p => EDAD && !EDAD.err && p.m <= EDAD.uso + 0.001;
 
 function pautasAplicables() {
-  if (!EDAD || EDAD.err) return {seg: -1, act: [], prev: []};
-  const seg = segmento(EDAD.uso);
-  return {seg, act: PAUTAS.filter(p => p.g === seg && esperable(p)), prev: PAUTAS.filter(p => p.g < seg)};
+  if (!EDAD || EDAD.err) return {seg: -1, act: [], prev: [], fallback: false};
+  let seg = segmento(EDAD.uso);
+  let act = PAUTAS.filter(p => p.g === seg && esperable(p));
+  let fallback = false;
+  // Sin pautas para la edad específica: se muestra la categoría inmediata anterior
+  if (!act.length && seg > 0) { seg--; act = PAUTAS.filter(p => p.g === seg); fallback = true; }
+  return {seg, act, prev: PAUTAS.filter(p => p.g < seg), fallback};
 }
 
 function itemHtml(p) {
@@ -142,10 +146,11 @@ function renderLista() {
   $('vacio').hidden = !!ok;
   $('contenido').hidden = !ok;
   if (!ok) return;
-  const {seg, act} = pautasAplicables();
-  let html = '<section class="card"><h3>' + esc(GRUPOS[seg].t) + '</h3>' +
-    (act.length ? act.map(itemHtml).join('') : '<p>No hay pautas para esta edad específica.' +
-      (seg > 0 ? ' Evalúe con “Edades anteriores” (más abajo).' : '') + '</p>') + '</section>';
+  const {seg, act, fallback} = pautasAplicables();
+  let html = '';
+  if (fallback) html += '<div class="info">No hay pauta para esa edad específica, se muestra la categoría inmediata anterior.</div>';
+  html += '<section class="card"><h3>' + esc(GRUPOS[seg].t) + '</h3>' +
+    (act.length ? act.map(itemHtml).join('') : '<p>No hay pautas para esa edad específica.</p>') + '</section>';
   if (seg > 0) {
     html += '<h2 class="prevt">Edades anteriores <small>(opcional, para registrar otras pautas)</small></h2>';
     for (let gi = 0; gi < seg; gi++) {
@@ -186,7 +191,7 @@ function textoResultado() {
   }
   L.push('¿Perdió pautas madurativas?: ' + (S.perdio === 'si' ? 'Sí' : S.perdio === 'no' ? 'No' : 'sin responder'));
   L.push('');
-  L.push('Segmento de edad: ' + GRUPOS[segmento(EDAD.uso)].t + ' · pautas esperables: ' + c.esp.length);
+  L.push('Segmento de edad: ' + GRUPOS[pautasAplicables().seg].t + ' · pautas esperables: ' + c.esp.length);
   const linea = p => {
     const a = S.ans[p.id] || {};
     return '- ' + p.n + ' (p90°: ' + fmtEdad(p.m) + ')' + (a.edad ? ' — cumplió a: ' + a.edad : '');
